@@ -17,7 +17,7 @@ class AdminFacilityController extends Controller
         }
 
         try {
-            $response = Http::timeout(5)->acceptJson()->get("{$this->apiUrl}/rooms");
+            $response = Http::timeout(5)->acceptJson()->get("{$this->apiUrl}/eai/rooms");
             $rooms = $response->successful() ? ($response->json('data') ?? []) : [];
             return view('facility.admin_rooms', compact('rooms'));
         } catch (\Exception $e) {

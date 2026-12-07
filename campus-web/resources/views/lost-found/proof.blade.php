@@ -59,7 +59,7 @@
     <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 20px;">
         {{-- HEADER BARANG + DESKRIPSI --}}
         <div class="p-4 border-bottom bg-light d-flex align-items-start">
-            <img src="{{ str_starts_with($item->photo, 'http') ? $item->photo : 'http://127.0.0.1:8002/storage/'.$item->photo }}" class="rounded shadow-sm me-4 border" width="85" height="85" style="object-fit: cover; border-width: 3px !important; border-color: #fff !important;">
+            <img src="{{ str_starts_with($item->photo, 'http') ? $item->photo : asset('storage/' . $item->photo) }}" class="rounded shadow-sm me-4 border" width="85" height="85" style="object-fit: cover; border-width: 3px !important; border-color: #fff !important;">
             <div class="flex-grow-1">
                 <div class="text-danger fw-bold small mb-1">#LF-{{ str_pad($item->id, 4, '0', STR_PAD_LEFT) }}</div>
                 <h4 class="fw-bold mb-1">{{ $item->name }}</h4>
@@ -112,7 +112,7 @@
                     <label class="text-muted small fw-bold text-uppercase mb-3 d-block"><i class="fa-solid fa-id-card me-2 text-danger"></i> Foto Bukti Identitas</label>
                     <div class="bg-light p-2 rounded-4 border text-center shadow-sm">
                         @if($item->claim_proof_photo)
-                            <img src="{{ str_starts_with($item->claim_proof_photo, 'http') ? $item->claim_proof_photo : 'http://127.0.0.1:8002/storage/'.$item->claim_proof_photo }}" class="img-fluid rounded shadow-sm" style="max-height: 300px;">
+                            <img src="{{ str_starts_with($item->claim_proof_photo, 'http') ? $item->claim_proof_photo : asset('storage/' . $item->claim_proof_photo) }}" class="img-fluid rounded shadow-sm" style="max-height: 300px;">
                         @else
                             <div class="py-5 text-muted small">Foto tidak tersedia</div>
                         @endif
@@ -124,7 +124,7 @@
                     <div class="bg-light p-2 rounded-4 border text-center shadow-sm">
                         @php $handover = $item->claim_handover_photo ?? $item->handover_photo; @endphp
                         @if($handover)
-                            <img src="{{ str_starts_with($handover, 'http') ? $handover : 'http://127.0.0.1:8002/storage/'.$handover }}" class="img-fluid rounded shadow-sm" style="max-height: 300px;">
+                            <img src="{{ str_starts_with($handover, 'http') ? $handover : asset('storage/' . $handover) }}" class="img-fluid rounded shadow-sm" style="max-height: 300px;">
                         @else
                             <div class="py-5 text-muted small">Foto penyerahan tidak ditemukan</div>
                         @endif

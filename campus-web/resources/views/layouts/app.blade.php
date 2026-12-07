@@ -635,12 +635,16 @@
             ?? ($currentUser->avatar ?? null);
 
         if ($profilePhoto) {
-            if (\Illuminate\Support\Str::startsWith($profilePhoto, 'http://localhost/')) {
-                $profilePhoto = str_replace('http://localhost/', 'http://127.0.0.1:8001/', $profilePhoto);
+            if (\Illuminate\Support\Str::startsWith($profilePhoto, ['http://localhost/storage/', 'http://127.0.0.1:8001/storage/'])) {
+                $profilePhoto = str_replace(
+                    ['http://localhost/storage/', 'http://127.0.0.1:8001/storage/'],
+                    url('/facility-media/storage') . '/',
+                    $profilePhoto
+                );
             }
 
             if (\Illuminate\Support\Str::startsWith($profilePhoto, '/storage/')) {
-                $profilePhoto = 'http://127.0.0.1:8001' . $profilePhoto;
+                $profilePhoto = url('/facility-media' . $profilePhoto);
             }
         }
 
