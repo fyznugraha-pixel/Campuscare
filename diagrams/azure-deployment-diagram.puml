@@ -1,0 +1,56 @@
+@startuml
+title Deployment Diagram - Campus Care on Microsoft Azure (tubes-kelompok-5)
+
+skinparam componentStyle rectangle
+left to right direction
+
+actor "Client / User\n(Browser Mahasiswa & Satpam)" as Client
+cloud "Internet / Public Access" as Internet
+
+node "Microsoft Azure (Indonesia Central)\nResource Group: rg-tubes-kelompok-5" {
+
+  node "Azure Load Balancer (Standard)\nlb-tubes-kelompok-5\nPublic IP: 70.153.27.227\nHealth Probe: HTTP :80 /up" as LB
+
+  node "Virtual Network: vnet-tubes-kelompok-5 (10.0.0.0/16)" {
+
+    node "Subnet: snet-web (10.0.1.0/24)\nNSG: nsg-tubes-kelompok-5-web (Allow 80, 22)" {
+
+      node "Web Server 1\ntubes-kelompok-5-web-1\nUbuntu 24.04 LTS | 10.0.1.4" as Web1 {
+        [Nginx :80 -> campus-web\n(Laravel 13, PHP 8.4-FPM)] as Web1App
+        [Nginx 127.0.0.1:8001 -> reportfacility-api\n(Laravel 12, PHP 8.4-FPM)] as Api1App
+        Web1App --> Api1App : HTTP/JSON\n/api/eai/*
+      }
+
+      node "Web Server 2\ntubes-kelompok-5-web-2\nUbuntu 24.04 LTS | 10.0.1.5" as Web2 {
+        [Nginx :80 -> campus-web\n(Laravel 13, PHP 8.4-FPM)] as Web2App
+        [Nginx 127.0.0.1:8001 -> reportfacility-api\n(Laravel 12, PHP 8.4-FPM)] as Api2App
+        Web2App --> Api2App : HTTP/JSON\n/api/eai/*
+      }
+    }
+
+    node "Subnet: snet-db (10.0.2.0/24)" {
+    }
+  }
+
+  database "Database Server (PaaS)\nAzure Database for MySQL Flexible Server\nmysql-tubes-kelompok-5.mysql.database.azure.com\nMySQL 8.4 | Standard_B1ms" as DB {
+    [DB: campuscare]
+    [DB: campuscare_api]
+  }
+
+  storage "Shared File Storage\nAzure Storage Account: sttubeskelompok5cc\nAzure Files: campuscare-storage (SMB)" as AzureFiles
+}
+
+Client --> Internet : HTTPS / HTTP
+Internet --> LB : HTTP :80\nhttp://70.153.27.227
+LB --> Web1App : TCP :80\n(Load Balancing Rule)
+LB --> Web2App : TCP :80\n(Load Balancing Rule)
+
+Web1App --> DB : MySQL TLS :3306\n(campuscare + sessions)
+Web2App --> DB : MySQL TLS :3306\n(campuscare + sessions)
+Api1App --> DB : MySQL TLS :3306\n(campuscare_api)
+Api2App --> DB : MySQL TLS :3306\n(campuscare_api)
+
+Web1 --> AzureFiles : SMB/CIFS :445\n(Upload Sync)
+Web2 --> AzureFiles : SMB/CIFS :445\n(Upload Sync)
+
+@enduml
